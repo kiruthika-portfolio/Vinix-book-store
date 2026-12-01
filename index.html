@@ -1,46 +1,88 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="ta">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vinix Book Store</title>
 <style>
-body{font-family:Arial;background:#fff8ec;margin:0;padding:15px}
-h1{color:#7a2e00;text-align:center}
-input{width:95%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px}
-.book{background:white;padding:15px;border-radius:15px;margin:12px 0;box-shadow:0 2px 8px #ddd}
-button{background:#ff6b00;color:white;border:none;padding:10px 15px;border-radius:10px;font-size:16px}
-.price{color:green;font-weight:bold}
+body{font-family:Arial;background:#fff8ec;margin:0;padding:0}
+header{background:#5b2c00;color:white;padding:15px;text-align:center}
+header h1{margin:0;font-size:24px}
+header p{margin:5px 0 0}
+.search{padding:15px;text-align:center}
+.search input{width:85%;padding:12px;border-radius:20px;border:1px solid #ccc;font-size:16px}
+.books{display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:0 15px 100px}
+.book{background:white;border-radius:12px;padding:10px;text-align:center;box-shadow:0 2px 8px #ddd}
+.book img{width:100%;height:180px;object-fit:cover;border-radius:10px}
+.book h3{margin:8px 0 3px;font-size:15px;min-height:40px}
+.book p{margin:0;color:green;font-weight:bold}
+.book button{background:#ff6b00;color:white;border:none;padding:8px 15px;border-radius:20px;margin-top:8px;font-size:14px}
+.cart{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px;text-align:center;box-shadow:0 -2px 10px #ccc}
+.cart button{background:#25D366;color:white;border:none;padding:12px 25px;border-radius:25px;font-size:16px;font-weight:bold}
 </style>
 </head>
 <body>
+
+<header>
 <h1>📚 Vinix Book Store</h1>
-<p style="text-align:center">Tamil & English Books | Tirunelveli</p>
-<input id="search" placeholder="Book name thedunga... Ponniyin Selvan..." onkeyup="searchBook()">
-<div id="books"></div>
-<h2>🛒 Cart: <span id="count">0</span></h2>
-<div id="cart"></div>
-<button onclick="order()">WhatsApp-la Order pannunga</button>
+<p>Books on WhatsApp</p>
+</header>
+
+<div class="search">
+<input type="text" id="search" placeholder="🔍 Search books..." onkeyup="showBooks()">
+</div>
+
+<div class="books" id="bookList"></div>
+
+<div class="cart">
+<span id="cartText">🛒 Cart: 0 items</span><br><br>
+<button onclick="orderWhatsApp()">Order on WhatsApp</button>
+</div>
+
 <script>
 let books=[
-{name:"Ponniyin Selvan - Tamil",price:499},
-{name:"Thirukkural",price:199},
-{name:"Sivagamiyin Sabatham",price:399},
-{name:"Atomic Habits - English",price:299},
-{name:"The Alchemist",price:249},
-{name:"Harry Potter",price:599}
+{name:"Ponniyin Selvan - Tamil",price:499,image:"https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=500"},
+{name:"Thirukkural",price:199,image:"https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=500"},
+{name:"Sivagamiyin Sabatham",price:399,image:"https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500"},
+{name:"Atomic Habits - English",price:299,image:"https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=500"},
+{name:"The Alchemist",price:249,image:"https://images.unsplash.com/photo-1524578271613-d550eacf6090?w=500"},
+{name:"Parthiban Kanavu",price:229,image:"https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=500"},
+{name:"Alai Osai",price:279,image:"https://images.unsplash.com/photo-1476275466078-4007374efbbe?w=500"},
 ];
+
 let cart=[];
-function show(list){
-let h="";
-list.forEach((b,i)=>{
-h+=`<div class="book"><b>${b.name}</b><br><span class="price">Rs.${b.price}</span><br><br><button onclick="add(${i})">Add to Cart</button></div>`;
-});
-document.getElementById("books").innerHTML=h;
+
+function showBooks(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=document.getElementById("bookList");
+list.innerHTML="";
+books.forEach((b,i)=>{
+if(b.name.toLowerCase().includes(q)){
+list.innerHTML+=`
+<div class="book">
+<img src="${b.image}">
+<h3>${b.name}</h3>
+<p>₹${b.price}</p>
+<button onclick="addCart(${i})">Add to Cart</button>
+</div>`;
 }
-function add(i){cart.push(books[i]);document.getElementById("count").innerText=cart.length;document.getElementById("cart").innerHTML=cart.map(c=>c.name+" - Rs."+c.price+"<br>").join("");}
-function searchBook(){let v=document.getElementById("search").value.toLowerCase();show(books.filter(b=>b.name.toLowerCase().includes(v)));}
-function order(){let t=cart.map(c=>c.name).join(", ");window.open("https://wa.me/919000000000?text=Hi Vinix! Order: "+t);}
-show(books);
+});
+}
+function addCart(i){
+cart.push(books[i]);
+document.getElementById("cartText").innerText="🛒 Cart: "+cart.length+" items";
+alert(books[i].name+" added!");
+}
+function orderWhatsApp(){
+if(cart.length==0){alert("Cart empty pa!");return;}
+let msg="Hi Vinix! I want to order:%0A";
+let total=0;
+cart.forEach(b=>{msg+=b.name+" - Rs."+b.price+"%0A";total+=b.price;});
+msg+="%0ATotal: Rs."+total;
+window.open("https://wa.me/919999999999?text="+msg);
+}
+showBooks();
 </script>
 </body>
 </html>
