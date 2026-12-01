@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vinix Book Store</title>
+<style>
+body{font-family:Arial;background:#fff8ec;margin:0;padding:15px}
+h1{color:#7a2e00;text-align:center}
+input{width:95%;padding:12px;border-radius:10px;border:1px solid #ccc;font-size:16px}
+.book{background:white;padding:15px;border-radius:15px;margin:12px 0;box-shadow:0 2px 8px #ddd}
+button{background:#ff6b00;color:white;border:none;padding:10px 15px;border-radius:10px;font-size:16px}
+.price{color:green;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>📚 Vinix Book Store</h1>
+<p style="text-align:center">Tamil & English Books | Tirunelveli</p>
+<input id="search" placeholder="Book name thedunga... Ponniyin Selvan..." onkeyup="searchBook()">
+<div id="books"></div>
+<h2>🛒 Cart: <span id="count">0</span></h2>
+<div id="cart"></div>
+<button onclick="order()">WhatsApp-la Order pannunga</button>
+<script>
+let books=[
+{name:"Ponniyin Selvan - Tamil",price:499},
+{name:"Thirukkural",price:199},
+{name:"Sivagamiyin Sabatham",price:399},
+{name:"Atomic Habits - English",price:299},
+{name:"The Alchemist",price:249},
+{name:"Harry Potter",price:599}
+];
+let cart=[];
+function show(list){
+let h="";
+list.forEach((b,i)=>{
+h+=`<div class="book"><b>${b.name}</b><br><span class="price">Rs.${b.price}</span><br><br><button onclick="add(${i})">Add to Cart</button></div>`;
+});
+document.getElementById("books").innerHTML=h;
+}
+function add(i){cart.push(books[i]);document.getElementById("count").innerText=cart.length;document.getElementById("cart").innerHTML=cart.map(c=>c.name+" - Rs."+c.price+"<br>").join("");}
+function searchBook(){let v=document.getElementById("search").value.toLowerCase();show(books.filter(b=>b.name.toLowerCase().includes(v)));}
+function order(){let t=cart.map(c=>c.name).join(", ");window.open("https://wa.me/919000000000?text=Hi Vinix! Order: "+t);}
+show(books);
+</script>
+</body>
+</html>
